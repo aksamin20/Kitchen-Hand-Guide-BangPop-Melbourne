@@ -29,33 +29,37 @@ export const Checklist: React.FC<Props> = ({ items, sectionId }) => {
     localStorage.setItem(`checklist_${sectionId}`, JSON.stringify(newChecked));
   };
 
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-3 print:space-y-1">
       {items.map((item) => {
         const isChecked = !!checked[item.id];
         return (
           <li 
             key={item.id} 
-            className={`flex items-start gap-3 p-3 rounded-lg border transition-colors cursor-pointer ${
-              isChecked ? 'bg-gray-50 border-gray-200 opacity-70' : 'bg-white border-gray-100 shadow-sm hover:border-gray-300'
+            className={`flex items-start gap-3 p-3 rounded-lg border transition-colors cursor-pointer print:p-1 print:border-none print:break-inside-avoid ${
+              isChecked ? 'bg-gray-50 border-gray-200 opacity-70 print:opacity-100 print:bg-transparent' : 'bg-white border-gray-100 shadow-sm hover:border-gray-300 print:shadow-none'
             }`}
             onClick={() => toggle(item.id)}
           >
             <button 
-              className={`mt-0.5 shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                isChecked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400'
+              className={`mt-0.5 shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors print:border-gray-400 print:bg-transparent ${
+                isChecked ? 'bg-emerald-500 border-emerald-500 text-white print:text-black' : 'border-gray-300 text-transparent hover:border-emerald-400'
               }`}
               aria-label="Toggle task"
             >
-              <Check className="w-4 h-4" />
+              <Check className={`w-4 h-4 ${isChecked ? 'block' : 'hidden print:hidden'}`} />
             </button>
             <div className="flex-1 min-w-0">
-              <div className={`transition-all ${isChecked ? 'line-through text-gray-400' : ''}`}>
-                <BilingualText text={item.text} />
+              <div className={`transition-all ${isChecked ? 'line-through text-gray-400 print:text-black print:no-underline' : 'print:text-black'}`}>
+                <BilingualText text={item.text} className="print:text-sm" />
               </div>
             </div>
-            {item.priority && !isChecked && (
-              <div className="shrink-0 ml-2">
+            {item.priority && (
+              <div className={`shrink-0 ml-2 ${isChecked ? 'hidden print:block' : ''}`}>
                 <PriorityBadge priority={item.priority} />
               </div>
             )}
